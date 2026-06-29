@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>إدارة عمولات الفواتير</title>
+<style>
+:root{
+  --navy:#0E2A47; --navy-light:#163C63; --navy-soft:#E8EDF3;
+  --green:#1E7B4D; --green-soft:#E4F3EA;
+  --red:#B3413A; --red-soft:#FBEAE8;
+  --gray-border:#E2E5EA; --gray-text:#6B7280; --gray-bg:#F4F5F7;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--gray-bg);color:var(--navy);font-family:"Segoe UI",Tahoma,Arial,sans-serif;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:#C7D0DB;border-radius:8px;}
+
+.app-shell{display:flex;gap:16px;max-width:1400px;margin:0 auto;padding:16px;align-items:flex-start;}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;}
+
+.sidebar{width:224px;flex-shrink:0;background:var(--navy);border-radius:16px;padding:12px;}
+.sidebar-header{padding:10px 8px 14px;}
+.sidebar-title{color:#fff;font-weight:700;font-size:17px;line-height:1.2;}
+.sidebar-sub{color:#A9C2DA;font-size:12px;}
+.nav{display:flex;flex-direction:column;gap:4px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;font-size:14px;color:#CBD9E8;background:transparent;border:none;cursor:pointer;text-align:right;width:100%;font-family:inherit;}
+.nav-item.active{background:var(--green);color:#fff;}
+.nav-item:hover:not(.active){background:var(--navy-light);}
+.nav-item span.label{flex:1;}
+
+.mobile-bar{display:none;}
+.mobile-overlay{display:none;}
+
+@media (max-width:1024px){
+  .sidebar{position:fixed;top:0;right:0;height:100%;z-index:40;border-radius:0;transform:translateX(100%);transition:transform .25s ease;width:260px;}
+  .sidebar.open{transform:translateX(0);}
+  .mobile-bar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--gray-border);border-radius:12px;padding:8px 12px;width:fit-content;color:var(--navy);cursor:pointer;font-size:14px;}
+  .mobile-overlay.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30;}
+}
+
+.card{background:#fff;border:1px solid var(--gray-border);border-radius:16px;}
+.p-3{padding:12px;} .p-4{padding:16px;} .p-5{padding:20px;}
+.flex{display:flex;} .flex-col{flex-direction:column;} .flex-wrap{flex-wrap:wrap;}
+.items-center{align-items:center;} .items-end{align-items:flex-end;}
+.justify-between{justify-content:space-between;} .justify-end{justify-content:flex-end;}
+.gap-1{gap:4px;} .gap-2{gap:8px;} .gap-3{gap:12px;} .gap-4{gap:16px;}
+.flex-1{flex:1;} .w-full{width:100%;}
+.text-sm{font-size:13px;} .text-lg{font-size:17px;} .text-xl{font-size:20px;}
+.font-bold{font-weight:700;} .font-medium{font-weight:600;}
+.muted{color:var(--gray-text);}
+.title-navy{color:var(--navy);}
+.green-text{color:var(--green);}
+.red-text{color:var(--red);}
+.rounded{border-radius:12px;}
+.mb-3{margin-bottom:12px;} .mb-4{margin-bottom:16px;} .mt-3{margin-top:12px;}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;}
+.stat-grid-sm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
+.stat-card{padding:16px;display:flex;flex-direction:column;gap:10px;}
+.stat-card .top{display:flex;align-items:center;justify-content:space-between;}
+.stat-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.stat-value{font-size:19px;font-weight:700;color:var(--navy);}
+
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;}
+.field label{font-weight:600;color:var(--navy);}
+.field .req{color:var(--red);}
+input,select,textarea{width:100%;border:1px solid var(--gray-border);border-radius:8px;padding:8px 12px;font-size:13.5px;font-family:inherit;background:#fff;color:var(--navy);}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--navy-soft);border-color:var(--navy);}
+
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:9px 14px;font-size:13.5px;font-weight:600;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.btn-primary{background:var(--navy);color:#fff;}
+.btn-green{background:var(--green);color:#fff;}
+.btn-ghost{background:var(--gray-bg);color:var(--navy);}
+.btn-danger{background:var(--red-soft);color:var(--red);}
+.btn:hover{opacity:.9;}
+.icon-btn{padding:6px;border-radius:8px;border:none;cursor:pointer;display:inline-flex;}
+
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+thead th{background:var(--navy-soft);color:var(--navy);padding:12px;text-align:right;font-weight:700;white-space:nowrap;}
+tbody td{padding:12px;border-bottom:1px solid var(--gray-border);}
+tbody tr:last-child td{border-bottom:none;}
+tfoot td{padding:12px;background:var(--gray-bg);font-weight:700;}
+
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 16px;gap:8px;color:var(--gray-text);text-align:center;}
+
+.preview-box{margin-top:12px;display:flex;flex-wrap:wrap;gap:16px;font-size:13.5px;border-radius:12px;padding:12px;background:var(--navy-soft);}
+
+.search-wrap{position:relative;flex:1;min-width:180px;}
+.search-wrap input{padding-right:34px;}
+.search-wrap .icon-pos{position:absolute;top:50%;transform:translateY(-50%);right:10px;color:var(--gray-text);}
+
+.bars{display:flex;align-items:flex-end;gap:8px;height:180px;padding:4px;overflow-x:auto;}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:38px;}
+.bar-val{font-size:10px;font-weight:600;color:var(--navy);}
+.bar-rect{width:100%;border-radius:6px 6px 0 0;}
+.bar-label{font-size:10px;color:var(--gray-text);}
+
+.debt-pill{border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;background:var(--red-soft);}
+
+@media print{
+  .no-print{display:none !important;}
+  #printable-area{display:block !important;}
+  body *{visibility:hidden;}
+  #printable-area, #printable-area *{visibility:visible;}
+  #printable-area{position:absolute;right:0;top:0;width:100%;}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   1) أدوات بناء DOM بدون أي مكتبة (بديل React)
+   ============================================================ */
+function h(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  attrs = attrs || {};
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") node.className = v;
+    else if (k === "style" && typeof v === "object") Object.assign(node.style, v);
+    else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (k === "value") node.value = v;
+    else if (k === "checked") node.checked = v;
+    else if (k === "disabled") node.disabled = !!v;
+    else node.setAttribute(k, v);
+  }
+  const flat = children.flat(Infinity);
+  for (const child of flat) {
+    if (child === null || child === undefined || child === false) continue;
+    node.appendChild(child && child.nodeType ? child : document.createTextNode(String(child)));
+  }
+  return node;
+}
+function svgEl(tag, attrs, children) {
+  const NS = "http://www.w3.org/2000/svg";
+  const node = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+  (children || []).forEach((c) => node.appendChild(c));
+  return node;
+}
+function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+function mount(container, node) { clear(container); container.appendChild(node); }
+
+/* ============================================================
+   2) الأيقونات (SVG مرسومة يدويًا - بدون مكتبة خارجية)
+   ============================================================ */
+function Icon(name, size) {
+  size = size || 18;
+  const common = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" };
+  const R = (a) => svgEl("rect", a);
+  const L = (a) => svgEl("line", a);
+  const C = (a) => svgEl("circle", a);
+  const P = (a) => svgEl("path", a);
+  const PL = (a) => svgEl("polyline", a);
+  const PG = (a) => svgEl("polygon", a);
+  const shapes = {
+    dashboard: [R({x:3,y:3,width:7,height:7,rx:1.5}), R({x:14,y:3,width:7,height:7,rx:1.5}), R({x:3,y:14,width:7,height:7,rx:1.5}), R({x:14,y:14,width:7,height:7,rx:1.5})],
+    users: [C({cx:12,cy:8,r:3.5}), P({d:"M4.5 20c0-4 3.3-6.5 7.5-6.5s7.5 2.5 7.5 6.5"})],
+    building: [R({x:4,y:3,width:16,height:18,rx:1}), R({x:7,y:6.5,width:2.5,height:2.5}), R({x:14.5,y:6.5,width:2.5,height:2.5}), R({x:7,y:11.5,width:2.5,height:2.5}), R({x:14.5,y:11.5,width:2.5,height:2.5}), R({x:9.5,y:16.5,width:5,height:4.5})],
+    receipt: [R({x:5,y:3,width:14,height:17,rx:1}), L({x1:8,y1:8,x2:16,y2:8}), L({x1:8,y1:12,x2:16,y2:12}), L({x1:8,y1:16,x2:13,y2:16})],
+    wallet: [R({x:3,y:6,width:18,height:13,rx:2}), P({d:"M3 10h18"}), C({cx:17,cy:13.5,r:1.1,fill:"currentColor",stroke:"none"})],
+    bank: [PG({points:"12,3 21,9 3,9"}), L({x1:5,y1:9,x2:5,y2:18}), L({x1:9,y1:9,x2:9,y2:18}), L({x1:15,y1:9,x2:15,y2:18}), L({x1:19,y1:9,x2:19,y2:18}), L({x1:3,y1:21,x2:21,y2:21})],
+    statementUser: [R({x:5,y:3,width:14,height:18,rx:1}), L({x1:8,y1:16,x2:8,y2:12}), L({x1:12,y1:16,x2:12,y2:9}), L({x1:16,y1:16,x2:16,y2:6.5})],
+    statementBuilding: [R({x:5,y:3,width:14,height:18,rx:1}), L({x1:8,y1:8,x2:16,y2:8}), L({x1:8,y1:12,x2:16,y2:12}), L({x1:8,y1:16,x2:14,y2:16})],
+    database: [svgEl("ellipse",{cx:12,cy:5.5,rx:8,ry:2.7}), P({d:"M4 5.5v6.2c0 1.5 3.6 2.7 8 2.7s8-1.2 8-2.7V5.5"}), P({d:"M4 11.7v6.2c0 1.5 3.6 2.7 8 2.7s8-1.2 8-2.7v-6.2"})],
+    plus: [L({x1:12,y1:5,x2:12,y2:19}), L({x1:5,y1:12,x2:19,y2:12})],
+    pencil: [P({d:"M16 3.5l4.5 4.5L8.5 20 4 21l1-4.5z"})],
+    trash: [L({x1:4,y1:7,x2:20,y2:7}), L({x1:10,y1:11,x2:10,y2:17}), L({x1:14,y1:11,x2:14,y2:17}), P({d:"M6 7l1 13c.05 1 .9 2 2 2h6c1.1 0 1.95-1 2-2l1-13"}), P({d:"M9 7V4.5A1 1 0 0 1 10 3.5h4a1 1 0 0 1 1 1V7"})],
+    x: [L({x1:6,y1:6,x2:18,y2:18}), L({x1:18,y1:6,x2:6,y2:18})],
+    check: [P({d:"M5 12.5l4.5 4.5L19 7"})],
+    search: [C({cx:10.5,cy:10.5,r:6}), L({x1:15,y1:15,x2:20,y2:20})],
+    printer: [R({x:6,y:9,width:12,height:7,rx:1}), P({d:"M6.5 9V4.5h11V9"}), P({d:"M8 16.5h8v4H8z"})],
+    trendUp: [PL({points:"3,17 9,11 13,15 21,6"}), PL({points:"15,6 21,6 21,12"})],
+    trendDown: [PL({points:"3,7 9,13 13,9 21,18"}), PL({points:"15,18 21,18 21,12"})],
+    coins: [C({cx:9.5,cy:9.5,r:6}), C({cx:14.5,cy:14.5,r:6})],
+    calendar: [R({x:3,y:5,width:18,height:16,rx:2}), L({x1:3,y1:10,x2:21,y2:10}), L({x1:8,y1:3,x2:8,y2:7}), L({x1:16,y1:3,x2:16,y2:7})],
+    download: [P({d:"M12 3v12"}), PL({points:"7,11 12,16 17,11"}), L({x1:5,y1:20,x2:19,y2:20})],
+    upload: [P({d:"M12 21V9"}), PL({points:"7,13 12,8 17,13"}), L({x1:5,y1:4,x2:19,y2:4})],
+    alert: [P({d:"M12 3l9 16H3z"}), L({x1:12,y1:9.5,x2:12,y2:13.5}), L({x1:12,y1:16.2,x2:12,y2:16.21})],
+    menu: [L({x1:4,y1:6,x2:20,y2:6}), L({x1:4,y1:12,x2:20,y2:12}), L({x1:4,y1:18,x2:20,y2:18})],
+    chevronClose: [PL({points:"15,6 9,12 15,18"})],
+  };
+  return svgEl("svg", common, shapes[name] || []);
+}
+
+/* ============================================================
+   3) أدوات تنسيق
+   ============================================================ */
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const fmt = (n) => (Number(n) || 0).toLocaleString("ar-EG", { maximumFractionDigits: 2 });
+const fmtMoney = (n) => fmt(n) + " ج.م";
+function fmtDate(d) {
+  if (!d) return "—";
+  const dt = new Date(d);
+  if (isNaN(dt.getTime())) return d;
+  return dt.toLocaleDateString("ar-EG", { year: "numeric", month: "2-digit", day: "2-digit" });
+}
+const monthKey = (d) => (d || "").slice(0, 7);
+const MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function monthName(key) { const [y, m] = key.split("-"); return MONTHS[parseInt(m, 10) - 1] + " " + y; }
+function last12Months() {
+  const out = []; const now = new Date();
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    out.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"));
+  }
+  return out;
+}
+
+/* ============================================================
+   4) التخزين المحلي LocalStorage
+   ============================================================ */
+const KEYS = { customers:"cm_customers", companies:"cm_companies", invoices:"cm_invoices", collections:"cm_collections", companyPayments:"cm_company_payments" };
+function loadList(key) {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : []; }
+  catch (e) { console.error("فشل قراءة البيانات:", key, e); return []; }
+}
+function saveList(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch (e) { console.error("فشل حفظ البيانات:", key, e); }
+}
+function exportBackup() {
+  const data = {};
+  for (const [k, key] of Object.entries(KEYS)) data[k] = loadList(key);
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "نسخة-احتياطية-" + todayStr() + ".json"; a.click();
+  URL.revokeObjectURL(url);
+}
+function importBackup(file, onDone) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      for (const k of Object.keys(KEYS)) { if (data[k]) saveList(KEYS[k], data[k]); }
+      onDone(true);
+    } catch (err) { console.error(err); onDone(false); }
+  };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+   5) الحسابات (نفس منطق ملف الإكسيل المرجعي)
+   ============================================================ */
+function computeInvoiceCommissions(amount, customerRate, companyRate) {
+  const companyCommission = +(amount * (Number(companyRate) / 100)).toFixed(2);
+  const customerCommission = +(amount * (Number(customerRate) / 100)).toFixed(2);
+  const netProfit = +(customerCommission - companyCommission).toFixed(2);
+  return { companyCommission, customerCommission, netProfit };
+}
+function customerAggregate(customer, invoices, collections) {
+  const myInvoices = invoices.filter((i) => i.customerId === customer.id);
+  const invoiceTotal = myInvoices.reduce((s, i) => s + i.amount, 0);
+  const commissionTotal = myInvoices.reduce((s, i) => s + i.customerCommission, 0);
+  const collected = collections.filter((c) => c.customerId === customer.id).reduce((s, c) => s + Number(c.amount || 0), 0);
+  const opening = Number(customer.openingBalance || 0);
+  const remaining = +(opening + commissionTotal - collected).toFixed(2);
+  return { invoiceTotal, commissionTotal, collected, opening, remaining, invoiceCount: myInvoices.length };
+}
+function companyAggregate(company, invoices, companyPayments) {
+  const myInvoices = invoices.filter((i) => i.companyId === company.id);
+  const invoiceTotal = myInvoices.reduce((s, i) => s + i.amount, 0);
+  const commissionTotal = myInvoices.reduce((s, i) => s + i.companyCommission, 0);
+  const paid = companyPayments.filter((p) => p.companyId === company.id).reduce((s, p) => s + Number(p.amount || 0), 0);
+  const opening = Number(company.openingBalance || 0);
+  const remaining = +(opening + commissionTotal - paid).toFixed(2);
+  return { invoiceTotal, commissionTotal, paid, opening, remaining, invoiceCount: myInvoices.length };
+}
+function buildCustomerStatement(customer, invoices, collections, from, to) {
+  const inRange = (d) => (!from || d >= from) && (!to || d <= to);
+  const myInvoices = invoices.filter((i) => i.customerId === customer.id && inRange(i.date));
+  const myCollections = collections.filter((c) => c.customerId === customer.id && inRange(c.date));
+  const totalInvoiceValue = myInvoices.reduce((s, i) => s + i.amount, 0);
+  const totalCommission = myInvoices.reduce((s, i) => s + i.customerCommission, 0);
+  const totalPaid = myCollections.reduce((s, c) => s + Number(c.amount || 0), 0);
+  const opening = Number(customer.openingBalance || 0);
+  const remaining = +(opening + totalCommission - totalPaid).toFixed(2);
+  const movements = [
+    ...myInvoices.map((i) => ({ date: i.date, type: "فاتورة", desc: "قيمة فاتورة " + fmt(i.amount) + " ج.م", debit: i.customerCommission, credit: 0 })),
+    ...myCollections.map((c) => ({ date: c.date, type: "تحصيل", desc: "تحصيل (" + (c.method || "—") + ")", debit: 0, credit: Number(c.amount || 0) })),
+  ].sort((a, b) => (a.date > b.date ? 1 : a.date < b.date ? -1 : 0));
+  let running = opening;
+  const withBalance = movements.map((m) => { running += m.debit - m.credit; return { ...m, balance: +running.toFixed(2) }; });
+  return { invoiceCount: myInvoices.length, totalInvoiceValue, totalCommission, totalPaid, opening, remaining, movements: withBalance };
+}
+function buildCompanyStatement(company, invoices, companyPayments, from, to) {
+  const inRange = (d) => (!from || d >= from) && (!to || d <= to);
+  const myInvoices = invoices.filter((i) => i.companyId === company.id && inRange(i.date));
+  const myPayments = companyPayments.filter((p) => p.companyId === company.id && inRange(p.date));
+  const totalInvoiceValue = myInvoices.reduce((s, i) => s + i.amount, 0);
+  const totalCommission = myInvoices.reduce((s, i) => s + i.companyCommission, 0);
+  const totalPaid = myPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
+  const opening = Number(company.openingBalance || 0);
+  const remaining = +(opening + totalCommission - totalPaid).toFixed(2);
+  const movements = [
+    ...myInvoices.map((i) => ({ date: i.date, type: "فاتورة", desc: "قيمة فاتورة " + fmt(i.amount) + " ج.م", debit: i.companyCommission, credit: 0 })),
+    ...myPayments.map((p) => ({ date: p.date, type: "سداد", desc: p.notes || "سداد للشركة", debit: 0, credit: Number(p.amount || 0) })),
+  ].sort((a, b) => (a.date > b.date ? 1 : a.date < b.date ? -1 : 0));
+  let running = opening;
+  const withBalance = movements.map((m) => { running += m.debit - m.credit; return { ...m, balance: +running.toFixed(2) }; });
+  return { invoiceCount: myInvoices.length, totalInvoiceValue, totalCommission, totalPaid, opening, remaining, movements: withBalance };
+}
+function buildDashboardStats(customers, companies, invoices, collections, companyPayments) {
+  const today = todayStr(); const thisMonth = monthKey(today);
+  let todayTotal=0, monthTotal=0, totalInvoiceValue=0, custComm=0, compComm=0, netProfit=0;
+  for (const inv of invoices) {
+    if (inv.date === today) todayTotal += inv.amount;
+    if (monthKey(inv.date) === thisMonth) monthTotal += inv.amount;
+    totalInvoiceValue += inv.amount; custComm += inv.customerCommission; compComm += inv.companyCommission; netProfit += inv.netProfit;
+  }
+  const totalCollections = collections.reduce((s, c) => s + Number(c.amount || 0), 0);
+  const totalCompanyPayments = companyPayments.reduce((s, c) => s + Number(c.amount || 0), 0);
+  const customerStats = customers.map((c) => ({ ...c, ...customerAggregate(c, invoices, collections) }));
+  const companyStats = companies.map((c) => ({ ...c, ...companyAggregate(c, invoices, companyPayments) }));
+  const totalCustomerDues = customerStats.reduce((s, c) => s + c.remaining, 0);
+  const totalCompanyDues = companyStats.reduce((s, c) => s + c.remaining, 0);
+  const topByInvoice = [...customerStats].sort((a, b) => b.invoiceTotal - a.invoiceTotal).slice(0, 5);
+  const topByDebt = [...customerStats].sort((a, b) => b.remaining - a.remaining).slice(0, 5);
+  const monthly = last12Months().map((key) => ({ key, profit: invoices.filter((i) => monthKey(i.date) === key).reduce((s, i) => s + i.netProfit, 0) }));
+  return { todayTotal, monthTotal, totalInvoiceValue, custComm, compComm, netProfit, totalCollections, totalCompanyPayments, totalCustomerDues, totalCompanyDues, topByInvoice, topByDebt, monthly };
+}
+
+/* ============================================================
+   6) الحالة العامة للتطبيق
+   ============================================================ */
+const DB = {
+  customers: loadList(KEYS.customers),
+  companies: loadList(KEYS.companies),
+  invoices: loadList(KEYS.invoices),
+  collections: loadList(KEYS.collections),
+  companyPayments: loadList(KEYS.companyPayments),
+};
+function persist(key) { saveList(KEYS[key], DB[key]); }
+function customerById(id) { return DB.customers.find((c) => c.id === id); }
+function companyById(id) { return DB.companies.find((c) => c.id === id); }
+
+const UI = {
+  tab: "dashboard",
+  sidebarOpen: false,
+  editingCustomerId: null,
+  editingCompanyId: null,
+  invoiceFilters: { q: "", from: "", to: "", minAmount: "" },
+  custStatement: { customerId: "", from: "", to: "" },
+  compStatement: { companyId: "", from: "", to: "" },
+};
+
+/* ============================================================
+   7) مكونات واجهة عامة قابلة لإعادة الاستخدام
+   ============================================================ */
+function Card(attrs, ...children) {
+  const cls = "card " + (attrs.class || "");
+  const a = { ...attrs, class: cls };
+  delete a.class; a.class = cls;
+  return h("div", a, ...children);
+}
+function StatCard(iconName, label, value, accent) {
+  accent = accent || "navy";
+  const bg = accent === "green" ? "var(--green-soft)" : accent === "red" ? "var(--red-soft)" : "var(--navy-soft)";
+  const fg = accent === "green" ? "var(--green)" : accent === "red" ? "var(--red)" : "var(--navy)";
+  return Card({ class: "stat-card" },
+    h("div", { class: "top" },
+      h("span", { class: "text-sm muted" }, label),
+      h("div", { class: "stat-icon", style: { background: bg, color: fg } }, Icon(iconName, 18))
+    ),
+    h("div", { class: "stat-value" }, value)
+  );
+}
+function Field(label, required, child) {
+  return h("label", { class: "field" },
+    h("span", {}, label + " ", required ? h("span", { class: "req" }, "*") : null),
+    child
+  );
+}
+function Btn(label, opts) {
+  opts = opts || {};
+  const variant = opts.variant || "primary";
+  const a = { class: "btn btn-" + variant, type: opts.type || "button", onClick: opts.onClick, disabled: opts.disabled };
+  return h("button", a, opts.icon ? Icon(opts.icon, 16) : null, label);
+}
+function EmptyState(text) {
+  return h("div", { class: "empty-state" }, Icon("alert", 26), h("p", { class: "text-sm" }, text));
+}
+function IconBtn(iconName, bg, fg, onClick) {
+  return h("button", { class: "icon-btn", style: { background: bg, color: fg }, onClick }, Icon(iconName, 14));
+}
+
+/* ============================================================
+   8) الشريط الجانبي
+   ============================================================ */
+const NAV = [
+  { id: "dashboard", label: "الرئيسية", icon: "dashboard" },
+  { id: "customers", label: "العملاء", icon: "users" },
+  { id: "companies", label: "الشركات", icon: "building" },
+  { id: "invoices", label: "الفواتير", icon: "receipt" },
+  { id: "collect", label: "تحصيل من عميل", icon: "wallet" },
+  { id: "paycompany", label: "سداد شركة", icon: "bank" },
+  { id: "custStatement", label: "كشف حساب عميل", icon: "statementUser" },
+  { id: "compStatement", label: "كشف حساب شركة", icon: "statementBuilding" },
+  { id: "backup", label: "نسخ احتياطي", icon: "database" },
+];
+function SidebarComp() {
+  const overlay = h("div", { class: "mobile-overlay no-print" + (UI.sidebarOpen ? " open" : ""), onClick: () => { UI.sidebarOpen = false; renderApp(); } });
+  const navButtons = NAV.map((n) => {
+    const active = UI.tab === n.id;
+    return h("button", { class: "nav-item" + (active ? " active" : ""), onClick: () => { UI.tab = n.id; UI.sidebarOpen = false; renderApp(); } },
+      Icon(n.icon, 17), h("span", { class: "label" }, n.label));
+  });
+  const aside = h("aside", { class: "sidebar no-print" + (UI.sidebarOpen ? " open" : "") },
+    h("div", { class: "sidebar-header flex items-center justify-between" },
+      h("div", {}, h("div", { class: "sidebar-title" }, "إدارة عمولات"), h("div", { class: "sidebar-sub" }, "الفواتير والتحصيل"))
+    ),
+    h("nav", { class: "nav" }, ...navButtons)
+  );
+  return h("div", {}, overlay, aside);
+}
+
+/* ============================================================
+   9) لوحة التحكم
+   ============================================================ */
+function DashboardPage() {
+  const stats = buildDashboardStats(DB.customers, DB.companies, DB.invoices, DB.collections, DB.companyPayments);
+  const maxMonthly = Math.max(1, ...stats.monthly.map((m) => Math.abs(m.profit)));
+  const topInvoiceList = stats.topByInvoice.filter((c) => c.invoiceTotal > 0);
+  const topDebtList = stats.topByDebt.filter((c) => c.remaining > 0);
+
+  const barsWrap = stats.monthly.every((m) => m.profit === 0)
+    ? EmptyState("لا توجد فواتير مسجلة بعد")
+    : h("div", { class: "bars" }, ...stats.monthly.map((m) =>
+        h("div", { class: "bar-col" },
+          h("span", { class: "bar-val" }, fmt(m.profit)),
+          h("div", { class: "bar-rect", style: { height: Math.max(4, (Math.abs(m.profit) / maxMonthly) * 120) + "px", background: m.profit >= 0 ? "var(--green)" : "var(--red)" } }),
+          h("span", { class: "bar-label" }, monthName(m.key).split(" ")[0])
+        )
+      ));
+
+  const topInvoiceBox = topInvoiceList.length === 0 ? EmptyState("لا توجد بيانات") :
+    h("ul", { style: { listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "8px" } },
+      ...topInvoiceList.map((c) => h("li", { class: "flex items-center justify-between text-sm", style: { padding: "6px 0", borderBottom: "1px solid var(--gray-border)" } },
+        h("span", { class: "title-navy" }, c.name), h("span", { class: "font-medium green-text" }, fmtMoney(c.invoiceTotal))
+      )));
+
+  const topDebtBox = topDebtList.length === 0 ? EmptyState("لا توجد مديونيات حالياً") :
+    h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "8px" } },
+      ...topDebtList.map((c) => h("div", { class: "debt-pill" }, h("span", { class: "text-sm font-medium title-navy" }, c.name), h("span", { class: "text-sm font-bold red-text" }, fmtMoney(c.remaining)))));
+
+  return h("div", { class: "flex flex-col gap-4" },
+    h("h1", { class: "text-xl font-bold title-navy" }, "نظرة عامة"),
+    h("div", { class: "stat-grid" },
+      StatCard("receipt", "فواتير اليوم", fmtMoney(stats.todayTotal)),
+      StatCard("calendar", "فواتير هذا الشهر", fmtMoney(stats.monthTotal)),
+      StatCard("receipt", "إجمالي قيمة الفواتير الكلية", fmtMoney(stats.totalInvoiceValue)),
+      StatCard("coins", "عمولات العملاء", fmtMoney(stats.custComm), "green"),
+      StatCard("coins", "عمولات الشركات", fmtMoney(stats.compComm)),
+      StatCard("trendUp", "صافي الربح الإجمالي", fmtMoney(stats.netProfit), "green"),
+      StatCard("wallet", "إجمالي التحصيلات", fmtMoney(stats.totalCollections), "green"),
+      StatCard("bank", "إجمالي المسدد للشركات", fmtMoney(stats.totalCompanyPayments)),
+      StatCard("trendDown", "مستحقات على العملاء", fmtMoney(stats.totalCustomerDues), "red"),
+      StatCard("trendDown", "مستحقات للشركات", fmtMoney(stats.totalCompanyDues), "red")
+    ),
+    h("div", { style: { display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: "16px" } },
+      Card({ class: "p-4" }, h("h3", { class: "font-bold mb-3 title-navy" }, "صافي الربح لآخر 12 شهر"), barsWrap),
+      Card({ class: "p-4" }, h("h3", { class: "font-bold mb-3 title-navy" }, "أعلى العملاء في قيمة الفواتير"), topInvoiceBox)
+    ),
+    Card({ class: "p-4" }, h("h3", { class: "font-bold mb-3 title-navy" }, "أعلى العملاء في المديونية (متبقي العمولة)"), topDebtBox)
+  );
+}
+
+/* ============================================================
+   10) العملاء
+   ============================================================ */
+function CustomersPage() {
+  const editing = UI.editingCustomerId ? customerById(UI.editingCustomerId) : null;
+
+  const nameInput = h("input", { type: "text", placeholder: "مثال: شركة النور للتجارة", value: editing ? editing.name : "" });
+  const rateInput = h("input", { type: "number", step: "0.01", placeholder: "2.5", value: editing ? editing.commissionRate : "" });
+  const openingInput = h("input", { type: "number", step: "0.01", placeholder: "0", value: editing ? (editing.openingBalance || 0) : "" });
+  const phoneInput = h("input", { type: "text", placeholder: "01xxxxxxxxx", value: editing ? (editing.phone || "") : "" });
+  const notesInput = h("input", { type: "text", placeholder: "اختياري", value: editing ? (editing.notes || "") : "" });
+
+  function submit(e) {
+    e.preventDefault();
+    const name = nameInput.value.trim();
+    const rate = rateInput.value;
+    if (!name || rate === "") return;
+    const payload = { name, commissionRate: Number(rate), openingBalance: Number(openingInput.value || 0), phone: phoneInput.value, notes: notesInput.value };
+    if (UI.editingCustomerId) {
+      DB.customers = DB.customers.map((c) => c.id === UI.editingCustomerId ? { ...c, ...payload } : c);
+    } else {
+      DB.customers = [...DB.customers, { id: uid(), ...payload }];
+    }
+    persist("customers");
+    UI.editingCustomerId = null;
+    renderApp();
+  }
+  function cancelEdit() { UI.editingCustomerId = null; renderApp(); }
+  function startEdit(id) { UI.editingCustomerId = id; renderApp(); }
+  function remove(id) {
+    const used = DB.invoices.some((i) => i.customerId === id) || DB.collections.some((c) => c.customerId === id);
+    if (used && !window.confirm("هذا العميل لديه فواتير أو تحصيلات مسجلة. حذفه سيؤثر على التقارير. هل تريد الاستمرار؟")) return;
+    DB.customers = DB.customers.filter((c) => c.id !== id);
+    persist("customers");
+    renderApp();
+  }
+
+  const form = h("form", { class: "form-grid", onSubmit: submit },
+    Field("اسم العميل", true, nameInput),
+    Field("نسبة عمولة العميل %", true, rateInput),
+    Field("رصيد افتتاحي عمولات", false, openingInput),
+    Field("رقم الهاتف", false, phoneInput),
+    Field("ملاحظات", false, notesInput),
+    h("div", { class: "flex items-end gap-2" },
+      Btn(UI.editingCustomerId ? "حفظ التعديل" : "إضافة عميل", { type: "submit", variant: UI.editingCustomerId ? "green" : "primary", icon: UI.editingCustomerId ? "check" : "plus" }),
+      UI.editingCustomerId ? Btn("إلغاء", { variant: "ghost", icon: "x", onClick: cancelEdit }) : null
+    )
+  );
+
+  let tableBody;
+  if (DB.customers.length === 0) {
+    tableBody = EmptyState("لا يوجد عملاء بعد، ابدأ بإضافة أول عميل من النموذج بالأعلى");
+  } else {
+    tableBody = h("div", { class: "table-wrap" },
+      h("table", {},
+        h("thead", {}, h("tr", {}, ...["الاسم","نسبة العمولة","رصيد افتتاحي","الهاتف","ملاحظات",""].map((t) => h("th", {}, t)))),
+        h("tbody", {}, ...DB.customers.map((c) =>
+          h("tr", {},
+            h("td", { class: "font-medium title-navy" }, c.name),
+            h("td", {}, fmt(c.commissionRate) + "%"),
+            h("td", {}, fmtMoney(c.openingBalance || 0)),
+            h("td", { dir: "ltr" }, c.phone || "—"),
+            h("td", { class: "muted" }, c.notes || "—"),
+            h("td", {}, h("div", { class: "flex gap-1 justify-end" },
+              IconBtn("pencil", "var(--navy-soft)", "var(--navy)", () => startEdit(c.id)),
+              IconBtn("trash", "var(--red-soft)", "var(--red)", () => remove(c.id))
+            ))
+          )
+        ))
+      )
+    );
+  }
+
+  return h("div", { class: "flex flex-col gap-4" },
+    h("h1", { class: "text-xl font-bold title-navy" }, "العملاء"),
+    Card({ class: "p-4" }, form),
+    Card({ class: "p-0", style: { overflow: "hidden" } }, tableBody)
+  );
+}
+
+/* ============================================================
+   11) الشركات
+   ============================================================ */
+function CompaniesPage() {
+  const editing = UI.editingCompanyId ? companyById(UI.editingCompanyId) : null;
+  const nameInput = h("input", { type: "text", placeholder: "مثال: التعاون المصرية", value: editing ? editing.name : "" });
+  const rateInput = h("input", { type: "number", step: "0.01", placeholder: "1", value: editing ? editing.commissionRate : "1" });
+  const openingInput = h("input", { type: "number", step: "0.01", placeholder: "0", value: editing ? (editing.openingBalance || 0) : "" });
+  const notesInput = h("input", { type: "text", placeholder: "اختياري", value: editing ? (editing.notes || "") : "" });
+
+  function submit(e) {
+    e.preventDefault();
+    const name = nameInput.value.trim();
+    const rate = rateInput.value;
+    if (!name || rate === "") return;
+    const payload = { name, commissionRate: Number(rate), openingBalance: Number(openingInput.value || 0), notes: notesInput.value };
+    if (UI.editingCompanyId) {
+      DB.companies = DB.companies.map((c) => c.id === UI.editingCompanyId ? { ...c, ...payload } : c);
+    } else {
+      DB.companies = [...DB.companies, { id: uid(), ...payload }];
+    }
+    persist("companies");
+    UI.editingCompanyId = null;
+    renderApp();
+  }
+  function cancelEdit() { UI.editingCompanyId = null; renderApp(); }
+  function startEdit(id) { UI.editingCompanyId = id; renderApp(); }
+  function remove(id) {
+    const used = DB.invoices.some((i) => i.companyId === id) || DB.companyPayments.some((p) => p.companyId === id);
+    if (used && !window.confirm("هذه الشركة لديها فواتير أو سدادات مسجلة. حذفها سيؤثر على التقارير. هل تريد الاستمرار؟")) return;
+    DB.companies = DB.companies.filter((c) => c.id !== id);
+    persist("companies");
+    renderApp();
+  }
+
+  const form = h("form", { class: "form-grid", onSubmit: submit },
+    Field("اسم الشركة", true, nameInput),
+    Field("نسبة عمولة الشركة %", true, rateInput),
+    Field("رصيد افتتاحي", false, openingInput),
+    Field("ملاحظات", false, notesInput),
+    h("div", { class: "flex items-end gap-2" },
+      Btn(UI.editingCompanyId ? "حفظ التعديل" : "إضافة شركة", { type: "submit", variant: UI.editingCompanyId ? "green" : "primary", icon: UI.editingCompanyId ? "check" : "plus" }),
+      UI.editingCompanyId ? Btn("إلغاء", { variant: "ghost", icon: "x", onClick: cancelEdit }) : null
+    )
+  );
+
+  let tableBody;
+  if (DB.companies.length === 0) {
+    tableBody = EmptyState("لا توجد شركات بعد، أضف أول شركة من النموذج بالأعلى");
+  } else {
+    tableBody = h("div", { class: "table-wrap" },
+      h("table", {},
+        h("thead", {}, h("tr", {}, ...["الاسم","نسبة العمولة","رصيد افتتاحي","ملاحظات",""].map((t) => h("th", {}, t)))),
+        h("tbody", {}, ...DB.companies.map((c) =>
+          h("tr", {},
+            h("td", { class: "font-medium title-navy" }, c.name),
+            h("td", {}, fmt(c.commissionRate) + "%"),
+            h("td", {}, fmtMoney(c.openingBalance || 0)),
+            h("td", { class: "muted" }, c.notes || "—"),
+            h("td", {}, h("div", { class: "flex gap-1 justify-end" },
+              IconBtn("pencil", "var(--navy-soft)", "var(--navy)", () => startEdit(c.id)),
+              IconBtn("trash", "var(--red-soft)", "var(--red)", () => remove(c.id))
+            ))
+          )
+        ))
+      )
+    );
+  }
+
+  return h("div", { class: "flex flex-col gap-4" },
+    h("h1", { class: "text-xl font-bold title-navy" }, "الشركات"),
+    Card({ class: "p-4" }, form),
+    Card({ class: "p-0", style: { overflow: "hidden" } }, tableBody)
+  );
+}
+
+/* ============================================================
+   12) الفواتير
+   ============================================================ */
+function InvoicesPage() {
+  const dateInput = h("input", { type: "date", value: todayStr() });
+  const custSelect = h("select", {}, h("option", { value: "" }, "اختر العميل"), ...DB.customers.map((c) => h("option", { value: c.id }, c.name + " (" + fmt(c.commissionRate) + "%)")));
+  const compSelect = h("select", {}, h("option", { value: "" }, "اختر الشركة"), ...DB.companies.map((c) => h("option", { value: c.id }, c.name + " (" + fmt(c.commissionRate) + "%)")));
+  const amountInput = h("input", { type: "number", step: "0.01", placeholder: "1000" });
+  const notesInput = h("input", { type: "text", placeholder: "اختياري" });
+  const previewBox = h("div", {});
+
+  function updatePreview() {
+    clear(previewBox);
+    const cust = customerById(custSelect.value), comp = companyById(compSelect.value);
+    const amt = Number(amountInput.value);
+    if (cust && comp && amountInput.value) {
+      const compComm = amt * comp.commissionRate / 100, custComm = amt * cust.commissionRate / 100;
+      previewBox.appendChild(h("div", { class: "preview-box" },
+        h("span", {}, "عمولة الشركة: ", h("b", { class: "title-navy" }, fmtMoney(compComm))),
+        h("span", {}, "عمولة العميل: ", h("b", { class: "title-navy" }, fmtMoney(custComm))),
+        h("span", {}, "صافي الربح: ", h("b", { class: "green-text" }, fmtMoney(custComm - compComm)))
+      ));
+    }
+  }
+  custSelect.addEventListener("change", updatePreview);
+  compSelect.addEventListener("change", updatePreview);
+  amountInput.addEventListener("input", updatePreview);
+
+  function submit(e) {
+    e.preventDefault();
+    const cust = customerById(custSelect.value), comp = companyById(compSelect.value);
+    if (!cust || !comp || !amountInput.value) return;
+    const amount = Number(amountInput.value);
+    const { companyCommission, customerCommission, netProfit } = computeInvoiceCommissions(amount, cust.commissionRate, comp.commissionRate);
+    DB.invoices = [{ id: uid(), date: dateInput.value, customerId: custSelect.value, companyId: compSelect.value, amount, notes: notesInput.value, companyCommission, customerCommission, netProfit }, ...DB.invoices];
+    persist("invoices");
+    renderApp();
+  }
+  function remove(id) { DB.invoices = DB.invoices.filter((i) => i.id !== id); persist("invoices"); renderApp(); }
+
+  let formArea;
+  if (DB.customers.length === 0 || DB.companies.length === 0) {
+    formArea = EmptyState("أضف عميلاً وشركة واحدة على الأقل قبل تسجيل أي فاتورة");
+  } else {
+    formArea = h("div", {},
+      h("form", { class: "form-grid", onSubmit: submit },
+        Field("التاريخ", true, dateInput),
+        Field("العميل", true, custSelect),
+        Field("الشركة", true, compSelect),
+        Field("قيمة الفاتورة", true, amountInput),
+        Field("ملاحظات", false, notesInput),
+        h("div", { class: "flex items-end" }, Btn("حفظ الفاتورة", { type: "submit", icon: "plus" }))
+      ),
+      previewBox
+    );
+  }
+
+  // فلاتر البحث + الجدول (تحديث جزئي بدون فقد التركيز)
+  const qInput = h("input", { type: "text", placeholder: "بحث باسم العميل أو الشركة", value: UI.invoiceFilters.q });
+  const fromInput = h("input", { type: "date", value: UI.invoiceFilters.from });
+  const toInput = h("input", { type: "date", value: UI.invoiceFilters.to });
+  const minInput = h("input", { type: "number", placeholder: "0", value: UI.invoiceFilters.minAmount });
+  const tableContainer = h("div", {});
+
+  function getFiltered() {
+    const { q, from, to, minAmount } = UI.invoiceFilters;
+    return DB.invoices.filter((inv) => {
+      const cust = customerById(inv.customerId), comp = companyById(inv.companyId);
+      if (q) { const ql = q.toLowerCase(); if (!((cust && cust.name || "").toLowerCase().includes(ql) || (comp && comp.name || "").toLowerCase().includes(ql))) return false; }
+      if (from && inv.date < from) return false;
+      if (to && inv.date > to) return false;
+      if (minAmount && inv.amount < Number(minAmount)) return false;
+      return true;
+    });
+  }
+
+  function renderTable() {
+    clear(tableContainer);
+    const filtered = getFiltered();
+    if (filtered.length === 0) { tableContainer.appendChild(EmptyState("لا توجد فواتير مطابقة")); return; }
+    const totals = filtered.reduce((acc, i) => ({ amount: acc.amount + i.amount, customerCommission: acc.customerCommission + i.customerCommission, companyCommission: acc.companyCommission + i.companyCommission, netProfit: acc.netProfit + i.netProfit }), { amount: 0, customerCommission: 0, companyCommission: 0, netProfit: 0 });
+    const table = h("div", { class: "table-wrap" },
+      h("table", {},
+        h("thead", {}, h("tr", {}, ...["التاريخ","العميل","الشركة","قيمة الفاتورة","عمولة الشركة","عمولة العميل","صافي الربح","ملاحظات",""].map((t) => h("th", {}, t)))),
+        h("tbody", {}, ...filtered.map((inv) =>
+          h("tr", {},
+            h("td", { style: { whiteSpace: "nowrap" } }, fmtDate(inv.date)),
+            h("td", { class: "font-medium title-navy" }, (customerById(inv.customerId) || {}).name || "—"),
+            h("td", {}, (companyById(inv.companyId) || {}).name || "—"),
+            h("td", {}, fmtMoney(inv.amount)),
+            h("td", {}, fmtMoney(inv.companyCommission)),
+            h("td", {}, fmtMoney(inv.customerCommission)),
+            h("td", { class: "font-medium green-text" }, fmtMoney(inv.netProfit)),
+            h("td", { class: "muted" }, inv.notes || "—"),
+            h("td", {}, IconBtn("trash", "var(--red-soft)", "var(--red)", () => remove(inv.id)))
+          )
+        )),
+        h("tfoot", {}, h("tr", {},
+          h("td", { colspan: "3" }, "الإجمالي (" + filtered.length + " فاتورة)"),
+          h("td", {}, fmtMoney(totals.amount)),
+          h("td", {}, fmtMoney(totals.companyCommission)),
+          h("td", {}, fmtMoney(totals.customerCommission)),
+          h("td", { class: "green-text" }, fmtMoney(totals.netProfit)),
+          h("td", { colspan: "2" }, "")
+        ))
+      )
+    );
+    tableContainer.appendChild(table);
+  }
+  function onFilterChange() {
+    UI.invoiceFilters = { q: qInput.value, from: fromInput.value, to: toInput.value, minAmount: minInput.value };
+    renderTable();
+  }
+  qInput.addEventListener("input", onFilterChange);
+  fromInput.addEventListener("change", onFilterChange);
+  toInput.addEventListener("change", onFilterChange);
+  minInput.addEventListener("input", onFilterChange);
+  renderTable();
+
+  const clearBtn = (UI.invoiceFilters.q || UI.invoiceFilters.from || UI.invoiceFilters.to || UI.invoiceFilters.minAmount)
+    ? Btn("مسح الفلاتر", { variant: "ghost", icon: "x", onClick: () => { UI.invoiceFilters = { q: "", from: "", to: "", minAmount: "" }; renderApp(); } })
+    : null;
+
+  const searchWrap = h("div", { class: "search-wrap" }, h("span", { class: "icon-pos" }, Icon("search", 15)), qInput);
+
+  return h("div", { class: "flex flex-col gap-4" },
+    h("h1", { class: "text-xl font-bold title-navy" }, "الفواتير"),
+    Card({ class: "p-4" }, formArea),
+    Card({ class: "p-4" }, h("div", { class: "flex flex-wrap gap-3 items-end" },
+      searchWrap, Field("من تاريخ", false, fromInput), Field("إلى تاريخ", false, toInput), Field("أقل قيمة فاتورة", false, minInput), clearBtn
+    )),
+    Card({ class: "p-0", style: { overflow: "hidden" } }, tableContainer)
+  );
+}
+
+/* ============================================================
+   13) تحصيل من عميل
+   ============================================================ */
+function CollectPage() {
+  const dateInput = h("input", { type: "date", value: todayStr() });
+  const custSelect = h("select", {}, h("option", { value: "" }, "اختر العميل"), ...DB.customers.map((c) => h("option", { value: c.id }, c.name)));
+  const amountInput = h("input", { type: "number", step: "0.01", placeholder: "100" });
+  const methodSelect = h("select", {}, ...["نقدي","تحويل بنكي","محفظة إلكترونية","أخرى"].map((m) => h("option", {}, m)));
+  const notesInput = h("input", { type: "text", placeholder: "اختياري" });
+
+  function submit(e) {
+    e.preventDefault();
+    if (!custSelect.value || !amountInput.value) return;
+    DB.collections = [{ id: uid(), date: dateInput.value, customerId: custSelect.value, amount: Number(amountInput.value), method: methodSelect.value, notes: notesInput.value }, ...DB.collections];
+    persist("collections");
+    renderApp();
+  }
+  function remove(id) { DB.collections = DB.collections.filter((c) => c.id !== id); persist("collections"); renderApp(); }
+
+  const formArea = DB.customers.length === 0 ? EmptyState("أضف عميلاً أولاً من شاشة العملاء") :
+    h("form", { class: "form-grid", onSubmit: submit },
+      Field("التاريخ", true, dateInput), Field("العميل", true, custSelect), Field("المبلغ المدفوع", true, amountInput),
+      Field("طريقة الدفع", false, methodSelect), Field("ملاحظات", false, notesInput),
+      h("div", { class: "flex items-end" }, Btn("تسجيل التحصيل", { type: "submit", variant: "green", icon: "plus" }))
+    );
+
+  const tableBody = DB.collections.length === 0 ? EmptyState("لا توجد تحصيلات مسجلة") :
+    h("div", { class: "table-wrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, ...["التاريخ","العميل","المبلغ","طريقة الدفع","ملاحظات",""].map((t) => h("th", {}, t)))),
+      h("tbody", {}, ...DB.collections.map((c) => h("tr", {},
+        h("td", { style: { whiteSpace: "nowrap" } }, fmtDate(c.date)),
+        h("td", { class: "font-medium title-navy" }, (customerById(c.customerId) || {}).name || "—"),
+        h("td", { class: "green-text" }, fmtMoney(c.amount)),
+        h("td", {}, c.method),
+        h("td", { class: "muted" }, c.notes || "—"),
+        h("td", {}, IconBtn("trash", "var(--red-soft)", "var(--red)", () => remove(c.id)))
+      )))
+    ));
+
+  return h("div", { class: "flex flex-col gap-4" },
+    h("h1", { class: "text-xl font-bold title-navy" }, "تحصيل من عميل"),
+    Card({ class: "p-4" }, formArea),
+    Card({ class: "p-0", style: { overflow: "hidden" } }, tableBody)
+  );
+}
+
+/* ============================================================
+   14) سداد شركة
+   ============================================================ */
+function PayCompanyPage() {
+  const dateInput = h("input", { type: "date", value: todayStr() });
+  const compSelect = h("select", {}, h("option", { value: "" }, "اختر الشركة"), ...DB.companies.map((c) => h("option", { value: c.id }, c.name)));
+  const amountInput = h("input", { type: "number", step: "0.01", placeholder: "100" });
+  const notesInput = h("input", { type: "text", placeholder: "اختياري" });
+
+  function submit(e) {
+    e.preventDefault();
+    if (!compSelect.value || !amountInput.value) return;
+    DB.companyPayments = [{ id: uid(), date: dateInput.value, companyId: compSelect.value, amount: Number(amountInput.value), notes: notesInput.value }, ...DB.companyPayments];
+    persist("companyPayments");
+    renderApp();
+  }
+  function remove(id) { DB.companyPayments = DB.companyPayments.filter((c) => c.id !== id); persist("companyPayments"); renderApp(); }
+
+  const formArea = DB.companies.length === 0 ? EmptyState("أضف شركة أولاً من شاشة الشركات") :
+    h("form", { class: "form-grid", onSubmit: submit },
+      Field("التاريخ", true, dateInput), Field("الشركة", true, compSelect), Field("المبلغ المسدد", true, amountInput),
+      Field("ملاحظات", false, notesInput),
+      h("div", { class: "flex items-end" }, Btn("تسجيل السداد", { type: "submit", icon: "plus" }))
+    );
+
+  const tableBody = DB.companyPayments.length === 0 ? EmptyState("لا توجد سدادات مسجلة") :
+    h("div", { class: "table-wrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, ...["التاريخ","الشركة","المبلغ","ملاحظات",""].map((t) => h("th", {}, t)))),
+      h("tbody", {}, ...DB.companyPayments.map((c) => h("tr", {},
+        h("td", { style: { whiteSpace: "nowrap" } }, fmtDate(c.date)),
+        h("td", { class: "font-medium title-navy" }, (companyById(c.companyId) || {}).name || "—"),
+        h("td", {}, fmtMoney(c.amount)),
+        h("td", { class: "muted" }, c.notes || "—"),
+        h("td", {}, IconBtn("trash", "var(--red-soft)", "var(--red)", () => remove(c.id)))
+      )))
+    ));
+
+  return h("div", { class: "flex flex-col gap-4" },
+    h("h1", { class: "text-xl font-bold title-navy" }, "سداد شركة"),
+    Card({ class: "p-4" }, formArea),
+    Card({ class: "p-0", style: { overflow: "hidden" } }, tableBody)
+  );
+}
+
+/* ============================================================
+   15) كشف حساب عميل
+   ============================================================ */
+function CustomerStatementPage() {
+  const custSelect = h("select", {}, h("option", { value: "" }, "اختر العميل"), ...DB.customers.map((c) => h("option", { value: c.id, selected: c.id === UI.custStatement.customerId }, c.name)));
+  custSelect.value = UI.custStatement.customerId;
+  const fromInput = h("input", { type: "date", value: UI.custStatement.from });
+  const toInput = h("input", { type: "date", value: UI.custStatement.to });
+  const resultArea = h("div", { id: "printable-area" });
+  const printBtnWrap = h("div", {});
+
+  function renderResult() {
+    clear(resultArea); clear(printBtnWrap);
+    const cust = customerById(UI.custStatement.customerId);
+    if (!cust) { resultArea.appendChild(Card({ class: "p-4" }, EmptyState("اختر عميلاً لعرض كشف الحساب"))); return; }
+    const data = buildCustomerStatement(cust, DB.invoices, DB.collections, UI.custStatement.from, UI.custStatement.to);
+    printBtnWrap.appendChild(Btn("طباعة / PDF", { variant: "ghost", icon: "printer", onClick: () => window.print() }));
+
+    const movementsTable = data.movements.length === 0 ? EmptyState("لا توجد حركات في هذه الفترة") :
+      h("div", { class: "table-wrap" }, h("table", {},
+        h("thead", {}, h("tr", {}, ...["التاريخ","نوع الحركة","التفاصيل","مدين (عمولة)","دائن (مدفوع)","الرصيد"].map((t) => h("th", {}, t)))),
+        h("tbody", {}, ...data.movements.map((m) => h("tr", {},
+          h("td", { style: { whiteSpace: "nowrap" } }, fmtDate(m.date)),
+          h("td", {}, m.type),
+          h("td", { class: "muted" }, m.desc),
+          h("td", {}, m.debit ? fmtMoney(m.debit) : "—"),
+          h("td", { class: "green-text" }, m.credit ? fmtMoney(m.credit) : "—"),
+          h("td", { class: "font-medium title-navy" }, fmtMoney(m.balance))
+        )))
+      ));
+
+    resultArea.appendChild(h("div", {},
+      Card({ class: "p-5 mb-4" },
+        h("div", { class: "flex items-center justify-between mb-3 flex-wrap gap-2" },
+          h("h2", { class: "text-lg font-bold title-navy" }, "كشف حساب: " + cust.name),
+          h("span", { class: "text-sm muted" }, (UI.custStatement.from || "البداية") + " ← " + (UI.custStatement.to || "اليوم"))
+        ),
+        h("p", { class: "text-sm", style: { lineHeight: "1.8", borderRadius: "12px", padding: "12px", background: "var(--navy-soft)", color: "var(--navy)" } },
+          "تم إصدار ", h("b", {}, data.invoiceCount), " فاتورة للعميل بإجمالي قيمة ", h("b", {}, fmtMoney(data.totalInvoiceValue)),
+          "، عليهم عمولة بنسبة ", h("b", {}, fmt(cust.commissionRate) + "%"), "، إجمالي العمولة ", h("b", {}, fmtMoney(data.totalCommission)),
+          "، رصيد افتتاحي ", h("b", {}, fmtMoney(data.opening)), "، المدفوع ", h("b", {}, fmtMoney(data.totalPaid)),
+          "، والمتبقي ", h("b", { style: { color: data.remaining > 0 ? "var(--red)" : "var(--green)" } }, fmtMoney(data.remaining)), "."
+        ),
+        h("div", { class: "stat-grid-sm" },
+          StatCard("receipt", "إجمالي قيمة الفواتير", fmtMoney(data.totalInvoiceValue)),
+          StatCard("receipt", "عدد الفواتير", String(data.invoiceCount)),
+          StatCard("coins", "إجمالي العمولة", fmtMoney(data.totalCommission), "green"),
+          StatCard("wallet", "إجمالي المدفوع", fmtMoney(data.totalPaid), "green"),
+          StatCard("trendDown", "المتبقي", fmtMoney(data.remaining), data.remaining > 0 ? "red" : "green")
+        )
+      ),
+      Card({ class: "p-0", style: { overflow: "hidden" } }, movementsTable)
+    ));
+  }
+
+  function onChange() {
+    UI.custStatement = { customerId: custSelect.value, from: fromInput.value, to: toInput.value };
+    renderResult();
+  }
+  custSelect.addEventListener("change", onChange);
+  fromInput.addEventListener("change", onChange);
+  toInput.addEventListener("change", onChange);
+  renderResult();
+
+  return h("div", { class: "flex flex-col gap-4" },
+    h("div", { class: "flex items-center justify-between no-print" }, h("h1", { class: "text-xl font-bold title-navy" }, "كشف حساب عميل"), printBtnWrap),
+    Card({ class: "p-4 no-print" }, h("div", { class: "form-grid" }, Field("العميل", true, custSelect), Field("من تاريخ", false, fromInput), Field("إلى تاريخ", false, toInput))),
+    resultArea
+  );
+}
+
+/* ============================================================
+   16) كشف حساب شركة
+   ============================================================ */
+function CompanyStatementPage() {
+  const compSelect = h("select", {}, h("option", { value: "" }, "اختر الشركة"), ...DB.companies.map((c) => h("option", { value: c.id }, c.name)));
+  compSelect.value = UI.compStatement.companyId;
+  const fromInput = h("input", { type: "date", value: UI.compStatement.from });
+  const toInput = h("input", { type: "date", value: UI.compStatement.to });
+  const resultArea = h("div", { id: "printable-area" });
+  const printBtnWrap = h("div", {});
+
+  function renderResult() {
+    clear(resultArea); clear(printBtnWrap);
+    const comp = companyById(UI.compStatement.companyId);
+    if (!comp) { resultArea.appendChild(Card({ class: "p-4" }, EmptyState("اختر شركة لعرض كشف الحساب"))); return; }
+    const data = buildCompanyStatement(comp, DB.invoices, DB.companyPayments, UI.compStatement.from, UI.compStatement.to);
+    printBtnWrap.appendChild(Btn("طباعة / PDF", { variant: "ghost", icon: "printer", onClick: () => window.print() }));
+
+    const movementsTable = data.movements.length === 0 ? EmptyState("لا توجد حركات في هذه الفترة") :
+      h("div", { class: "table-wrap" }, h("table", {},
+        h("thead", {}, h("tr", {}, ...["التاريخ","نوع الحركة","التفاصيل","مدين (عمولة)","دائن (مسدد)","الرصيد"].map((t) => h("th", {}, t)))),
+        h("tbody", {}, ...data.movements.map((m) => h("tr", {},
+          h("td", { style: { whiteSpace: "nowrap" } }, fmtDate(m.date)),
+          h("td", {}, m.type),
+          h("td", { class: "muted" }, m.desc),
+          h("td", {}, m.debit ? fmtMoney(m.debit) : "—"),
+          h("td", { class: "green-text" }, m.credit ? fmtMoney(m.credit) : "—"),
+          h("td", { class: "font-medium title-navy" }, fmtMoney(m.balance))
+        )))
+      ));
+
+    resultArea.appendChild(h("div", {},
+      Card({ class: "p-5 mb-4" },
+        h("div", { class: "flex items-center justify-between mb-3 flex-wrap gap-2" },
+          h("h2", { class: "text-lg font-bold title-navy" }, "كشف حساب: " + comp.name),
+          h("span", { class: "text-sm muted" }, (UI.compStatement.from || "البداية") + " ← " + (UI.compStatement.to || "اليوم"))
+        ),
+        h("p", { class: "text-sm", style: { lineHeight: "1.8", borderRadius: "12px", padding: "12px", background: "var(--navy-soft)", color: "var(--navy)" } },
+          "صدر من الشركة ", h("b", {}, data.invoiceCount), " فاتورة بإجمالي قيمة ", h("b", {}, fmtMoney(data.totalInvoiceValue)),
+          "، بنسبة عمولة ", h("b", {}, fmt(comp.commissionRate) + "%"), "، إجمالي عمولة الشركة ", h("b", {}, fmtMoney(data.totalCommission)),
+          "، رصيد افتتاحي ", h("b", {}, fmtMoney(data.opening)), "، المسدد ", h("b", {}, fmtMoney(data.totalPaid)),
+          "، والمتبقي للشركة ", h("b", { style: { color: data.remaining > 0 ? "var(--red)" : "var(--green)" } }, fmtMoney(data.remaining)), "."
+        ),
+        h("div", { class: "stat-grid-sm" },
+          StatCard("receipt", "إجمالي قيمة الفواتير", fmtMoney(data.totalInvoiceValue)),
+          StatCard("coins", "إجمالي عمولة الشركة", fmtMoney(data.totalCommission)),
+          StatCard("bank", "إجمالي المسدد", fmtMoney(data.totalPaid), "green"),
+          StatCard("trendDown", "المتبقي للشركة", fmtMoney(data.remaining), data.remaining > 0 ? "red" : "green")
+        )
+      ),
+      Card({ class: "p-0", style: { overflow: "hidden" } }, movementsTable)
+    ));
+  }
+
+  function onChange() {
+    UI.compStatement = { companyId: compSelect.value, from: fromInput.value, to: toInput.value };
+    renderResult();
+  }
+  compSelect.addEventListener("change", onChange);
+  fromInput.addEventListener("change", onChange);
+  toInput.addEventListener("change", onChange);
+  renderResult();
+
+  return h("div", { class: "flex flex-col gap-4" },
+    h("div", { class: "flex items-center justify-between no-print" }, h("h1", { class: "text-xl font-bold title-navy" }, "كشف حساب شركة"), printBtnWrap),
+    Card({ class: "p-4 no-print" }, h("div", { class: "form-grid" }, Field("الشركة", true, compSelect), Field("من تاريخ", false, fromInput), Field("إلى تاريخ", false, toInput))),
+    resultArea
+  );
+}
+
+/* ============================================================
+   17) نسخ احتياطي
+   ============================================================ */
+function BackupPage() {
+  const msgBox = h("div", {});
+  const fileInput = h("input", { type: "file", accept: ".json", style: { display: "none" } });
+  fileInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    importBackup(file, (ok) => {
+      clear(msgBox);
+      msgBox.appendChild(h("div", { class: "flex items-center gap-2 text-sm rounded", style: { padding: "12px", background: "var(--navy-soft)", color: "var(--navy)" } },
+        Icon("alert", 16), ok ? "تم استرجاع النسخة الاحتياطية بنجاح." : "فشل استرجاع الملف، تأكد إنه ملف نسخة احتياطية صحيح."));
+      if (ok) {
+        DB.customers = loadList(KEYS.customers);
+        DB.companies = loadList(KEYS.companies);
+        DB.invoices = loadList(KEYS.invoices);
+        DB.collections = loadList(KEYS.collections);
+        DB.companyPayments = loadList(KEYS.companyPayments);
+        renderApp();
+      }
+    });
+    e.target.value = "";
+  });
+
+  return h("div", { class: "flex flex-col gap-4" },
+    h("h1", { class: "text-xl font-bold title-navy" }, "نسخ احتياطي للبيانات"),
+    Card({ class: "p-5 flex flex-col gap-3" },
+      h("p", { class: "text-sm muted", style: { lineHeight: "1.7" } }, "البيانات محفوظة محليًا على هذا المتصفح فقط (LocalStorage). يُفضّل أخذ نسخة احتياطية دورية (ملف JSON) خصوصًا قبل مسح بيانات المتصفح أو تغيير الجهاز."),
+      h("div", { class: "flex flex-wrap gap-3" },
+        Btn("تحميل نسخة احتياطية", { variant: "green", icon: "download", onClick: exportBackup }),
+        Btn("استرجاع نسخة احتياطية", { variant: "primary", icon: "upload", onClick: () => fileInput.click() }),
+        fileInput
+      ),
+      msgBox
+    )
+  );
+}
+
+/* ============================================================
+   18) التطبيق الرئيسي + إعادة العرض
+   ============================================================ */
+function PageFor(tab) {
+  switch (tab) {
+    case "dashboard": return DashboardPage();
+    case "customers": return CustomersPage();
+    case "companies": return CompaniesPage();
+    case "invoices": return InvoicesPage();
+    case "collect": return CollectPage();
+    case "paycompany": return PayCompanyPage();
+    case "custStatement": return CustomerStatementPage();
+    case "compStatement": return CompanyStatementPage();
+    case "backup": return BackupPage();
+    default: return DashboardPage();
+  }
+}
+
+function renderApp() {
+  const root = document.getElementById("app");
+  clear(root);
+  const mobileBar = h("button", { class: "mobile-bar no-print" }, Icon("menu", 18), " القائمة");
+  mobileBar.addEventListener("click", () => { UI.sidebarOpen = true; renderApp(); });
+
+  const main = h("div", { class: "main" }, mobileBar, PageFor(UI.tab));
+  const shell = h("div", { class: "app-shell" }, SidebarComp(), main);
+  root.appendChild(shell);
+}
+
+renderApp();
+</script>
+</body>
+</html>

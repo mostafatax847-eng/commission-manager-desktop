@@ -1,0 +1,54 @@
+{
+  "name": "commission-manager-desktop",
+  "productName": "إدارة عمولات الفواتير",
+  "version": "1.0.0",
+  "description": "برنامج سطح المكتب لإدارة عمولات الفواتير بين العملاء والشركات - يعمل بالكامل بدون إنترنت",
+  "private": true,
+  "main": "main.js",
+  "author": "Mostafa",
+  "scripts": {
+    "build": "node -e \"console.log('لا يوجد bundler مطلوب - ملفات app/ ثابتة وجاهزة للإنتاج كما هي.')\"",
+    "start": "electron .",
+    "dist": "npm run build && electron-builder",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:win:dir": "npm run build && electron-builder --win --dir"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.commissionmanager.desktop",
+    "productName": "إدارة عمولات الفواتير",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*",
+      "!**/*.map"
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "إدارة عمولات الفواتير",
+      "language": "1025",
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}.${ext}"
+    }
+  }
+}
