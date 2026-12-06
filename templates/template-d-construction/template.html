@@ -65,7 +65,7 @@ body{font-family:"Cairo","Naskh",sans-serif;color:var(--ink);-webkit-print-color
 .rule::after{content:"";position:absolute;left:0;right:0;top:1.6mm;height:.3mm;background:var(--gold);}
 
 /* عنوان المستند: شريط هندسي رسمي */
-.titlebar{margin-top:5mm;display:flex;align-items:center;gap:3mm;}
+.titlebar{margin-top:4mm;display:flex;align-items:center;gap:3mm;}
 .titlebar .ln{flex:1;height:.3mm;background:var(--gold);position:relative;}
 .titlebar .ln::before{content:"";position:absolute;top:-.85mm;width:2mm;height:2mm;background:var(--gold);transform:rotate(45deg);}
 .titlebar .ln.r::before{left:0;} .titlebar .ln.l::before{right:0;}
@@ -75,20 +75,20 @@ body{font-family:"Cairo","Naskh",sans-serif;color:var(--ink);-webkit-print-color
 .titlebar .en{direction:ltr;font-size:7.5pt;font-weight:700;color:var(--gold);letter-spacing:1.2mm;}
 
 /* بيانات المستند */
-.meta{margin-top:5mm;display:grid;grid-template-columns:1fr 1fr;border:.3mm solid var(--line);border-top:.8mm solid var(--navy);}
-.meta>div{padding:2mm 4mm;font-size:10.5pt;border-bottom:.25mm solid var(--line);display:flex;gap:2mm;}
+.meta{margin-top:4mm;display:grid;grid-template-columns:1fr 1fr;border:.3mm solid var(--line);border-top:.8mm solid var(--navy);}
+.meta>div{padding:1.7mm 4mm;font-size:10.5pt;border-bottom:.25mm solid var(--line);display:flex;gap:2mm;}
 .meta>div:nth-child(odd){border-left:.25mm solid var(--line);}
 .meta>div.full{grid-column:1/-1;border-left:none;}
 .meta>div:last-child{border-bottom:none;}
 .meta .k{color:var(--muted);font-weight:600;white-space:nowrap;}
 .meta .v{font-weight:700;}
 
-.to{margin-top:5mm;font-size:13pt;font-weight:800;color:var(--navy);}
+.to{margin-top:4mm;font-size:13pt;font-weight:800;color:var(--navy);}
 .greet{font-size:11pt;font-weight:600;margin-top:1mm;}
 .lead{margin-top:2mm;font-size:10.5pt;line-height:1.8;}
 
 /* الجدول */
-table.items{margin-top:4mm;width:100%;border-collapse:collapse;font-size:11pt;}
+table.items{margin-top:3mm;width:100%;border-collapse:collapse;font-size:11pt;}
 table.items th{background:var(--navy);color:#fff;font-weight:700;padding:2.6mm 2.5mm;border:.25mm solid var(--navy);border-bottom:.8mm solid var(--gold);font-size:10.5pt;}
 table.items td{padding:var(--rowpad,3mm) 2.5mm;border:.25mm solid var(--line);text-align:center;font-weight:600;vertical-align:middle;}
 table.items td.name{text-align:right;font-weight:700;color:var(--navy);}
@@ -107,7 +107,7 @@ table.items tfoot td.tot{background:var(--gold-soft);color:var(--navy);border-bo
 .words .k{background:var(--navy);color:#fff;padding:2mm 4mm;font-size:10pt;font-weight:700;display:flex;align-items:center;}
 .words .v{padding:2mm 4mm;font-size:12pt;font-weight:800;color:var(--navy);display:flex;align-items:center;}
 
-.notes{margin-top:4mm;font-size:10.5pt;line-height:1.9;}
+.notes{margin-top:3.5mm;font-size:10.5pt;line-height:1.8;}
 .notes h4{font-size:10.5pt;color:var(--navy);font-weight:800;margin-bottom:.5mm;}
 .notes ul{list-style:none;}
 .notes li{position:relative;padding-right:5mm;}
@@ -125,7 +125,7 @@ table.items tfoot td.tot{background:var(--gold-soft);color:var(--navy);border-bo
 .amount .v{padding:2.6mm 5mm;font-size:12.5pt;font-weight:800;color:var(--navy);display:flex;align-items:center;}
 .amount .v.b{border-top:.25mm solid var(--line);background:var(--gold-soft);}
 
-.spacer{flex:1;min-height:3mm;}
+.spacer{flex:1;min-height:1.5mm;}
 
 /* مساحات الاعتماد (بدون مربعات) */
 .approve{display:grid;grid-template-columns:1fr 1fr;gap:12mm;padding-top:2mm;}
@@ -133,12 +133,12 @@ table.items tfoot td.tot{background:var(--gold-soft);color:var(--navy);border-bo
 .approve .cap{font-size:10pt;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:2mm;}
 .approve .cap::after{content:"";flex:1;height:.3mm;background:var(--gold);}
 .approve .who{margin-top:1.5mm;font-size:11.5pt;font-weight:800;color:var(--navy);}
-.approve .ln{margin-top:7mm;display:flex;gap:2mm;font-size:9.5pt;color:var(--muted);align-items:flex-end;}
+.approve .ln{margin-top:6mm;display:flex;gap:2mm;font-size:9.5pt;color:var(--muted);align-items:flex-end;}
 .approve .ln i{flex:1;border-bottom:.3mm dotted #8d98a8;}
-.approve .stampzone{height:21mm;}
+.approve .stampzone{height:17mm;}
 
 /* التذييل */
-.foot{margin-top:4mm;padding-top:2mm;border-top:.3mm solid var(--gold);position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:.5mm 0;font-size:8.6pt;color:var(--muted);}
+.foot{margin-top:3mm;padding-top:2mm;border-top:.3mm solid var(--gold);position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:.5mm 0;font-size:8.6pt;color:var(--muted);}
 .foot::before{content:"";position:absolute;top:-1.3mm;left:0;right:0;height:.9mm;background:var(--navy);}
 .foot span{padding:0 3mm;border-left:.25mm solid var(--line);}
 .foot span:last-child{border-left:none;}
@@ -222,7 +222,7 @@ function buildTable(q){
     ${col.spec ? '<th style="width:30%">المواصفات الفنية</th>' : ""}${col.origin ? '<th style="width:10%">المنشأ</th>' : ""}
     ${col.unit ? '<th style="width:10%">الوحدة</th>' : ""}
     <th style="width:${col.spec?10:13}%">الكمية</th><th style="width:${col.spec?13:17}%">سعر الوحدة</th><th style="width:${col.spec?14:20}%">الإجمالي</th></tr>`;
-  const rowpad = all.length <= 3 ? "3.6mm" : all.length <= 6 ? "3mm" : all.length <= 10 ? "2.2mm" : "1.5mm";
+  const rowpad = all.length <= 3 ? "3mm" : all.length <= 6 ? "3mm" : all.length <= 10 ? "2.2mm" : "1.5mm";
   return { grand, html: `<table class="items" style="--rowpad:${rowpad}"><thead>${head}</thead><tbody>${body}</tbody>
     <tfoot><tr><td class="lbl" colspan="${n-1}">${esc(q.totalLabel || "الإجمالي")}</td><td class="tot num">${fmt(grand)}</td></tr></tfoot></table>` };
 }
